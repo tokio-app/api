@@ -44,7 +44,7 @@
       ],
       "vars": {
         "HOST": "api-dev.ialfaro.me",
-        "ROBLOX_UNIVERSE_ID": "<DEV_UNIVERSE_ID>",
+        "ROBLOX_UNIVERSE_ID": "10779578379",
       },
       "d1_databases": [
         {

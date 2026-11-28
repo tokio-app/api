@@ -27,7 +27,6 @@ Always deploy with `--env`: the top-level config has no bindings.
 | `<PRODUCTION_D1_ID>`       | the id `wrangler d1 create tokio-api` prints           |
 | `<DEV_D1_ID>`              | the id `wrangler d1 create tokio-api-dev` prints       |
 | `<PRODUCTION_UNIVERSE_ID>` | the universe id of Tokio's Roblox games                |
-| `<DEV_UNIVERSE_ID>`        | the universe id of the dev copy                        |
 
 The rate-limit `namespace_id`s (`1001`, `1002`, `2001`, `2002`) are numbers we pick; they only need to be unique in the account.
 
