@@ -14,7 +14,7 @@
       "routes": [{ "pattern": "*/*", "zone_name": "ialfaro.me" }],
       "vars": {
         "HOST": "api.tokio.ialfaro.com",
-        "ROBLOX_UNIVERSE_ID": "<PRODUCTION_UNIVERSE_ID>",
+        "ROBLOX_UNIVERSE_ID": "10779578237",
       },
       "d1_databases": [
         {
