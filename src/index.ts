@@ -64,7 +64,20 @@ async function limit(
     throw new Fail(429, "rate_limited", retryAfter);
 }
 
-const ip = (request: Request) => request.headers.get("cf-connecting-ip") ?? "";
+/** The caller's address for per-IP limits: IPv6 by its /64, since one host can hold a whole /64. */
+function ip(request: Request): string {
+  const address = request.headers.get("cf-connecting-ip") ?? "";
+  if (!address.includes(":")) return address;
+  const [head, tail] = address.toLowerCase().split("::");
+  const left = head ? head.split(":") : [];
+  const right = tail ? tail.split(":") : [];
+  const zeros = tail === undefined ? 0 : 8 - left.length - right.length;
+  const groups = [...left, ...Array<string>(zeros).fill("0"), ...right];
+  return `${groups
+    .slice(0, 4)
+    .map((g) => g.replace(/^0+(?=.)/, ""))
+    .join(":")}::/64`;
+}
 
 async function readJson(request: Request): Promise<unknown> {
   try {

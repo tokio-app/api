@@ -217,6 +217,22 @@ describe("POST /pair", () => {
     });
     expect(res.status).toBe(429);
   });
+
+  it("counts every IPv6 address of a /64 as one IP", async () => {
+    for (let i = 0; i < 10; i++) {
+      await send("POST", "/v1/roblox/pair", {
+        body: { code: "ZZZZZZ" },
+        token: randomToken(),
+        ip: `2001:db8:0:7::${(i + 1).toString(16)}`,
+      });
+    }
+    const res = await send("POST", "/v1/roblox/pair", {
+      body: { code: "ZZZZZZ" },
+      token: randomToken(),
+      ip: "2001:0db8:0000:0007:ffff:ffff:ffff:ffff",
+    });
+    expect(res.status).toBe(429);
+  });
 });
 
 describe("DELETE /pair", () => {
