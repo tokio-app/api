@@ -32,7 +32,7 @@ The rate-limit `namespace_id`s (`1001`, `1002`, `2001`, `2002`) are numbers we p
 ### Cloudflare and DNS
 
 1. Make a Cloudflare account and run `npx wrangler login`.
-2. Add `ialfaro.dev` to Cloudflare. Before switching its nameservers at Namecheap, check every imported DNS record against Namecheap's, email included (MX, SPF/DKIM/DMARC TXT records): a missing one breaks mail. Then switch the nameservers.
+2. `ialfaro.dev` is on Cloudflare (full setup), a zone of its own: it holds only the records below.
 3. On `ialfaro.dev`, enable **SSL/TLS → Custom Hostnames** (Cloudflare for SaaS).
 4. Add the DNS record `api.ialfaro.dev AAAA 100::`, proxied, and set it as the **fallback origin**.
 5. Add the custom hostname `api.tokio.ialfaro.com`, with certificate validation over **HTTP**.
