@@ -1,0 +1,71 @@
+// Deploy only with --env production or --env dev: bindings and vars live in each environment.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "tokio-api-local",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-11-01",
+  "account_id": "<CLOUDFLARE_ACCOUNT_ID>",
+  "workers_dev": false,
+  "observability": { "enabled": true },
+  "env": {
+    "production": {
+      "name": "tokio-api",
+      // Cloudflare for SaaS: custom hostnames reach the zone's Workers through */*.
+      "routes": [{ "pattern": "*/*", "zone_name": "ialfaro.me" }],
+      "vars": {
+        "HOST": "api.tokio.ialfaro.com",
+        "ROBLOX_UNIVERSE_ID": "<PRODUCTION_UNIVERSE_ID>",
+      },
+      "d1_databases": [
+        {
+          "binding": "DB",
+          "database_name": "tokio-api",
+          "database_id": "<PRODUCTION_D1_ID>",
+          "migrations_dir": "migrations",
+        },
+      ],
+      "ratelimits": [
+        {
+          "name": "TOKEN_LIMIT",
+          "namespace_id": "1001",
+          "simple": { "limit": 10, "period": 10 },
+        },
+        {
+          "name": "IP_LIMIT",
+          "namespace_id": "1002",
+          "simple": { "limit": 30, "period": 60 },
+        },
+      ],
+    },
+    "dev": {
+      "name": "tokio-api-dev",
+      "routes": [
+        { "pattern": "api-dev.ialfaro.me/*", "zone_name": "ialfaro.me" },
+      ],
+      "vars": {
+        "HOST": "api-dev.ialfaro.me",
+        "ROBLOX_UNIVERSE_ID": "<DEV_UNIVERSE_ID>",
+      },
+      "d1_databases": [
+        {
+          "binding": "DB",
+          "database_name": "tokio-api-dev",
+          "database_id": "<DEV_D1_ID>",
+          "migrations_dir": "migrations",
+        },
+      ],
+      "ratelimits": [
+        {
+          "name": "TOKEN_LIMIT",
+          "namespace_id": "2001",
+          "simple": { "limit": 10, "period": 10 },
+        },
+        {
+          "name": "IP_LIMIT",
+          "namespace_id": "2002",
+          "simple": { "limit": 30, "period": 60 },
+        },
+      ],
+    },
+  },
+}
