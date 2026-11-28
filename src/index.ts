@@ -13,7 +13,7 @@ export interface Env extends RobloxEnv {
   /** The one host this Worker answers; every other host on the zone goes to its origin. */
   HOST: string;
   DB: D1Database;
-  /** 10 per 10 s, keyed per route and token. */
+  /** 20 per 10 s, keyed per route and token: a Test reads every 750 ms. */
   TOKEN_LIMIT: RateLimit;
   /** 30 per minute, keyed per IP. */
   IP_LIMIT: RateLimit;

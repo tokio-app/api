@@ -28,7 +28,7 @@
         {
           "name": "TOKEN_LIMIT",
           "namespace_id": "1001",
-          "simple": { "limit": 10, "period": 10 },
+          "simple": { "limit": 20, "period": 10 },
         },
         {
           "name": "IP_LIMIT",
@@ -58,7 +58,7 @@
         {
           "name": "TOKEN_LIMIT",
           "namespace_id": "2001",
-          "simple": { "limit": 10, "period": 10 },
+          "simple": { "limit": 20, "period": 10 },
         },
         {
           "name": "IP_LIMIT",

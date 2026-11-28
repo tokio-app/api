@@ -57,12 +57,12 @@ Unlinks the token. `204`, also when it wasn't linked.
 - The body is one protocol message, exactly as the kit gets it: JSON with `v: 1`, at most 1024 bytes.
 - The relay checks only that, then publishes it to `tokio.<paired userId>`. A token can only reach its own player.
 - `204` once Roblox accepted it.
-- 10 per 10 s per token.
+- 20 per 10 s per token.
 
 ### `GET /roblox/heartbeat`
 
 - `200` with the heartbeat item (`tokio/<userId>`) as it is, or `404 not_in_game`.
-- 10 per 10 s per token.
+- 20 per 10 s per token.
 
 ### `GET /roblox/places`
 
