@@ -4,7 +4,7 @@
   "name": "tokio-api-local",
   "main": "src/index.ts",
   "compatibility_date": "2026-11-01",
-  "account_id": "<CLOUDFLARE_ACCOUNT_ID>",
+  "account_id": "40f41da752edc2bbf46454585e4f074d",
   "workers_dev": false,
   "observability": { "enabled": true },
   "env": {
@@ -20,7 +20,7 @@
         {
           "binding": "DB",
           "database_name": "tokio-api",
-          "database_id": "<PRODUCTION_D1_ID>",
+          "database_id": "81fb2370-9781-4cda-ac09-b4f070b1759e",
           "migrations_dir": "migrations",
         },
       ],
@@ -50,7 +50,7 @@
         {
           "binding": "DB",
           "database_name": "tokio-api-dev",
-          "database_id": "<DEV_D1_ID>",
+          "database_id": "9e819b29-930e-44e8-ac41-78dbea047d97",
           "migrations_dir": "migrations",
         },
       ],
