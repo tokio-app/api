@@ -22,15 +22,20 @@ Tokio has the production URL built in (`NOTE: DO NOT CHANGE` there); `TOKIO_ROBL
 
 Every error is JSON, `{ "error": "<code>" }`:
 
-| Status | `error`          | When                                                                           |
-| ------ | ---------------- | ------------------------------------------------------------------------------ |
-| 400    | `bad_request`    | the body isn't the JSON the route takes                                        |
-| 401    | `unauthorized`   | no token, or one that isn't paired                                             |
-| 404    | `code_not_found` | `POST /roblox/pair`: no such code, or it expired                               |
-| 404    | `not_in_game`    | `GET /roblox/heartbeat`: the player isn't in any of our games                  |
-| 413    | `too_large`      | `POST /roblox/publish`: over 1024 bytes                                        |
-| 429    | `rate_limited`   | a limit below, or Roblox's own; `retry-after` (seconds) says when to try again |
-| 502    | `upstream`       | Roblox failed or didn't answer                                                 |
+| Status | `error`              | When                                                                           |
+| ------ | -------------------- | ------------------------------------------------------------------------------ |
+| 400    | `bad_request`        | the body isn't the JSON the route takes                                        |
+| 401    | `unauthorized`       | no token, or one that isn't paired                                             |
+| 404    | `code_not_found`     | `POST /roblox/pair`: no such code, or it expired                               |
+| 404    | `not_in_game`        | `GET /roblox/heartbeat`: the player isn't in any of our games                  |
+| 404    | `not_found`          | no such route                                                                  |
+| 405    | `method_not_allowed` | the route doesn't take that method (`allow` lists the ones it does)            |
+| 413    | `too_large`          | `POST /roblox/publish`: over 1024 bytes                                        |
+| 429    | `rate_limited`       | a limit below, or Roblox's own; `retry-after` (seconds) says when to try again |
+| 500    | `internal`           | the relay itself failed                                                        |
+| 502    | `upstream`           | Roblox failed or didn't answer                                                 |
+
+Per-IP limits count an IPv6 address by its /64.
 
 ## Roblox routes
 
