@@ -32,14 +32,14 @@ The rate-limit `namespace_id`s (`1001`, `1002`, `2001`, `2002`) are numbers we p
 ### Cloudflare and DNS
 
 1. Make a Cloudflare account and run `npx wrangler login`.
-2. Add `ialfaro.me` to Cloudflare. Before switching its nameservers at Namecheap, check every imported DNS record against Namecheap's, email included (MX, SPF/DKIM/DMARC TXT records): a missing one breaks mail. Then switch the nameservers.
-3. On `ialfaro.me`, enable **SSL/TLS → Custom Hostnames** (Cloudflare for SaaS).
-4. Add the DNS record `api.ialfaro.me AAAA 100::`, proxied, and set it as the **fallback origin**.
+2. Add `ialfaro.dev` to Cloudflare. Before switching its nameservers at Namecheap, check every imported DNS record against Namecheap's, email included (MX, SPF/DKIM/DMARC TXT records): a missing one breaks mail. Then switch the nameservers.
+3. On `ialfaro.dev`, enable **SSL/TLS → Custom Hostnames** (Cloudflare for SaaS).
+4. Add the DNS record `api.ialfaro.dev AAAA 100::`, proxied, and set it as the **fallback origin**.
 5. Add the custom hostname `api.tokio.ialfaro.com`, with certificate validation over **HTTP**.
-6. At Namecheap, in `ialfaro.com`'s DNS: `api.tokio CNAME api.ialfaro.me`. Wait until the custom hostname and its certificate show **Active**.
-7. Add `api-dev.ialfaro.me AAAA 100::`, proxied, for dev.
+6. At Namecheap, in `ialfaro.com`'s DNS: `api.tokio CNAME api.ialfaro.dev`. Wait until the custom hostname and its certificate show **Active**.
+7. Add `api-dev.ialfaro.dev AAAA 100::`, proxied, for dev.
 
-Production's route is `*/*` on `ialfaro.me`, so it sees every proxied host of the zone: the Worker answers only `HOST` and passes every other request to its origin untouched. Dev's route `api-dev.ialfaro.me/*` is more specific, so it wins over `*/*`.
+Production's route is `*/*` on `ialfaro.dev`, so it sees every proxied host of the zone: the Worker answers only `HOST` and passes every other request to its origin untouched. Dev's route `api-dev.ialfaro.dev/*` is more specific, so it wins over `*/*`.
 
 ### D1
 
@@ -74,7 +74,7 @@ yarn deploy:dev
 yarn deploy
 ```
 
-Then `curl https://api-dev.ialfaro.me/v1/roblox/places` should answer `{ "places": [...] }`.
+Then `curl https://api-dev.ialfaro.dev/v1/roblox/places` should answer `{ "places": [...] }`.
 
 ## License
 

@@ -80,13 +80,13 @@ const message = (extra: object = {}) =>
 describe("hosts and routes", () => {
   it("passes other hosts to their origin untouched", async () => {
     const res = await send("POST", "/v1/roblox/publish", {
-      host: "www.ialfaro.me",
+      host: "www.ialfaro.dev",
       body: "x",
     });
     expect(await res.text()).toBe("from the origin");
     expect(roblox.passedOn).toHaveLength(1);
     expect(roblox.passedOn[0]!.url).toBe(
-      "https://www.ialfaro.me/v1/roblox/publish",
+      "https://www.ialfaro.dev/v1/roblox/publish",
     );
     expect(roblox.passedOn[0]!.headers.get("authorization")).toBe(
       `Bearer ${token}`,

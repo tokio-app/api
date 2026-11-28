@@ -2,7 +2,7 @@
 
 ## Project
 
-Tokio's online API: a Cloudflare Worker at `api.tokio.ialfaro.com`, with dev at `api-dev.ialfaro.me`. Tokio, the desktop app at `../tokio`, calls it. Its first routes are the Roblox relay: they carry Tokio's game actions to Tokio's Roblox games (`../tokio-roblox`) through Roblox's Open Cloud, and bring their heartbeats back. Repository `tokio-app/api`, MIT.
+Tokio's online API: a Cloudflare Worker at `api.tokio.ialfaro.com`, with dev at `api-dev.ialfaro.dev`. Tokio, the desktop app at `../tokio`, calls it. Its first routes are the Roblox relay: they carry Tokio's game actions to Tokio's Roblox games (`../tokio-roblox`) through Roblox's Open Cloud, and bring their heartbeats back. Repository `tokio-app/api`, MIT.
 
 `API.md` is the contract with Tokio, and `../tokio-roblox/PROTOCOL.md` is the one with the games. Change them only together with the other repos.
 
@@ -33,6 +33,6 @@ yarn deploy:dev    # only when the user asks; never deploy production yourself
 
 ## Gotchas
 
-- Production's route is `*/*` on the `ialfaro.me` SaaS zone: anything not for `env.HOST` must go out untouched with `fetch(request)`.
+- Production's route is `*/*` on the `ialfaro.dev` SaaS zone: anything not for `env.HOST` must go out untouched with `fetch(request)`.
 - Workers rate-limit bindings take only 10 s or 60 s periods and are per location, so the hourly pairing limit is counted in D1.
 - The places cache lives in isolate memory, so tests move `Date.now` an hour per test.

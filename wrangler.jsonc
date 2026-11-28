@@ -11,7 +11,7 @@
     "production": {
       "name": "tokio-api",
       // Cloudflare for SaaS: custom hostnames reach the zone's Workers through */*.
-      "routes": [{ "pattern": "*/*", "zone_name": "ialfaro.me" }],
+      "routes": [{ "pattern": "*/*", "zone_name": "ialfaro.dev" }],
       "vars": {
         "HOST": "api.tokio.ialfaro.com",
         "ROBLOX_UNIVERSE_ID": "10779578237",
@@ -40,10 +40,10 @@
     "dev": {
       "name": "tokio-api-dev",
       "routes": [
-        { "pattern": "api-dev.ialfaro.me/*", "zone_name": "ialfaro.me" },
+        { "pattern": "api-dev.ialfaro.dev/*", "zone_name": "ialfaro.dev" },
       ],
       "vars": {
-        "HOST": "api-dev.ialfaro.me",
+        "HOST": "api-dev.ialfaro.dev",
         "ROBLOX_UNIVERSE_ID": "10779578379",
       },
       "d1_databases": [

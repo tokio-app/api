@@ -7,7 +7,7 @@ What Tokio, the desktop app, calls. The Roblox routes carry the messages and ite
 |            | Base URL                           |
 | ---------- | ---------------------------------- |
 | Production | `https://api.tokio.ialfaro.com/v1` |
-| Dev        | `https://api-dev.ialfaro.me/v1`    |
+| Dev        | `https://api-dev.ialfaro.dev/v1`   |
 
 Tokio has the production URL built in (`NOTE: DO NOT CHANGE` there); `TOKIO_ROBLOX=dev` points it at dev. The Worker answers only its own host and passes every other host on its zone to their origin.
 
