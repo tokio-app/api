@@ -19,15 +19,9 @@ Always deploy with `--env`: the top-level config has no bindings.
 
 ## One-time setup
 
-### Placeholders in `wrangler.jsonc`
+### IDs in `wrangler.jsonc`
 
-| Placeholder               | What goes there                                        |
-| ------------------------- | ------------------------------------------------------ |
-| `<CLOUDFLARE_ACCOUNT_ID>` | the account id (Cloudflare dashboard, Workers & Pages) |
-| `<PRODUCTION_D1_ID>`      | the id `wrangler d1 create tokio-api` prints           |
-| `<DEV_D1_ID>`             | the id `wrangler d1 create tokio-api-dev` prints       |
-
-The rate-limit `namespace_id`s (`1001`, `1002`, `2001`, `2002`) are numbers we pick; they only need to be unique in the account.
+The account, both D1 databases (`tokio-api`, `tokio-api-dev`, made with `wrangler d1 create`) and both universes are set. The rate-limit `namespace_id`s (`1001`, `1002`, `2001`, `2002`) are numbers we pick; they only need to be unique in the account.
 
 ### Cloudflare and DNS
 
