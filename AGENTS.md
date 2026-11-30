@@ -28,11 +28,11 @@ yarn deploy:dev    # only when the user asks; never deploy production yourself
 - `src/index.ts`: host check, routes, auth, rate limits, the log line.
 - `src/roblox.ts`: Open Cloud calls and how their failures map to `429`/`502`.
 - `migrations/`: D1 schema (`pairings`, `pair_tries`). Add a file; never edit an applied one.
-- `wrangler.jsonc`: `env.production` and `env.dev`, each with its own vars and bindings. Placeholders are listed in `README.md`.
+- `wrangler.jsonc`: `env.production` and `env.dev`, each with its own vars and bindings. The accounts, DNS and one-time setup are in `SETUP.private.md`, git-ignored and only on the maintainer's machine: keep infrastructure details out of the public docs (the user's call).
 - `test/`: `fake-roblox.ts` stubs the global `fetch` (Open Cloud and pass-through); tests call `worker.fetch` with stub rate limiters.
 
 ## Gotchas
 
-- Production's route is `*/*` on the `ialfaro.dev` SaaS zone: anything not for `env.HOST` must go out untouched with `fetch(request)`.
+- Production's route catches every host of its zone: anything not for `env.HOST` must go out untouched with `fetch(request)`.
 - Workers rate-limit bindings take only 10 s or 60 s periods and are per location, so the hourly pairing limit is counted in D1.
 - The places cache lives in isolate memory, so tests move `Date.now` an hour per test.

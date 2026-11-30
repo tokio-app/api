@@ -17,58 +17,9 @@ yarn deploy        # wrangler deploy --env production
 
 Always deploy with `--env`: the top-level config has no bindings.
 
-## One-time setup
+## Deploying
 
-### IDs in `wrangler.jsonc`
-
-The account, both D1 databases (`tokio-api`, `tokio-api-dev`, made with `wrangler d1 create`) and both universes are set. The rate-limit `namespace_id`s (`1001`, `1002`, `2001`, `2002`) are numbers we pick; they only need to be unique in the account.
-
-### Cloudflare and DNS
-
-1. Make a Cloudflare account and run `npx wrangler login`.
-2. `ialfaro.dev` is on Cloudflare (full setup), a zone of its own: it holds only the records below.
-3. On `ialfaro.dev`, enable **SSL/TLS → Custom Hostnames** (Cloudflare for SaaS).
-4. Add the DNS record `api.ialfaro.dev AAAA 100::`, proxied, and set it as the **fallback origin**.
-5. Add the custom hostname `api.tokio.ialfaro.com`, with certificate validation over **HTTP**.
-6. At Namecheap, in `ialfaro.com`'s DNS: `api.tokio CNAME api.ialfaro.dev`. Wait until the custom hostname and its certificate show **Active**.
-7. Add `api-dev.ialfaro.dev AAAA 100::`, proxied, for dev.
-
-Production's route is `*/*` on `ialfaro.dev`, so it sees every proxied host of the zone: the Worker answers only `HOST` and passes every other request to its origin untouched. Dev's route `api-dev.ialfaro.dev/*` is more specific, so it wins over `*/*`.
-
-### D1
-
-```sh
-npx wrangler d1 create tokio-api        # copy its id into env.production
-npx wrangler d1 create tokio-api-dev    # copy its id into env.dev
-npx wrangler d1 migrations apply tokio-api --env production --remote
-npx wrangler d1 migrations apply tokio-api-dev --env dev --remote
-```
-
-Run the `migrations apply` lines again whenever `migrations/` gets a new file.
-
-### Roblox
-
-1. In the Creator Dashboard, make a key per environment (owned by the community that owns the games): Open Cloud → API Keys.
-2. Give each key, on its universe only:
-   - `universe-messaging-service:publish`
-   - `memory-store.sorted-map:read`
-   - `memory-store.sorted-map:write` (to delete used pairing codes)
-3. Allow any IP address: Workers don't have fixed ones.
-4. Save them as secrets, never in the repo:
-
-```sh
-npx wrangler secret put ROBLOX_API_KEY --env production
-npx wrangler secret put ROBLOX_API_KEY --env dev
-```
-
-### Deploy
-
-```sh
-yarn deploy:dev
-yarn deploy
-```
-
-Then `curl https://api-dev.ialfaro.dev/v1/roblox/places` should answer `{ "places": [...] }`.
+Deploying needs the maintainers' Cloudflare account and Roblox keys.
 
 ## License
 
