@@ -15,8 +15,7 @@ Tokio has the production URL built in (`NOTE: DO NOT CHANGE` there); `TOKIO_ROBL
 
 - `Authorization: Bearer <token>`, where the token is 32 random bytes in base64url (43 characters), made by each Tokio install.
 - The relay stores only the token's SHA-256, in hex, with the Roblox user it's paired to.
-- A token that isn't paired gets `401`.
-- `GET /roblox/places` takes no token.
+- Every route needs it but `GET /roblox/places`.
 
 ## Errors
 
@@ -74,4 +73,3 @@ Unlinks the token. `204`, also when it wasn't linked.
 
 - The relay never logs or stores a message, a heartbeat or a name.
 - Logs keep the route, the status, the time taken and Roblox's status.
-- The Roblox key is a Worker secret.
