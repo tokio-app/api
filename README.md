@@ -15,11 +15,7 @@ yarn deploy:dev    # wrangler deploy --env dev
 yarn deploy        # wrangler deploy --env production
 ```
 
-Always deploy with `--env`: the top-level config has no bindings.
-
-## Deploying
-
-Deploying needs the maintainers' Cloudflare account and Roblox keys.
+Always deploy with `--env`: the top-level config has no bindings. Deploying needs the maintainers' Cloudflare account and Roblox keys.
 
 ## License
 

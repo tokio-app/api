@@ -8,7 +8,7 @@ Tokio's online API: a Cloudflare Worker at `api.tokio.ialfaro.com`, with dev at 
 
 ## Rules
 
-- Never log or store a message, a heartbeat, a name or a token. Logs keep the route, the status, the time taken and Roblox's status.
+- Never log or store a message, a heartbeat, a name or a token. `API.md`'s Privacy section says what logs keep.
 - A token reaches only the Roblox user it's paired to.
 - Secrets (the Roblox key) are Worker secrets, never in the repo.
 - Every runtime line is ours: no runtime dependencies.
@@ -16,12 +16,7 @@ Tokio's online API: a Cloudflare Worker at `api.tokio.ialfaro.com`, with dev at 
 
 ## Commands
 
-```sh
-yarn test          # vitest in workerd (@cloudflare/vitest-plugin), local D1, fake Open Cloud
-yarn typecheck     # tsc --noEmit
-yarn format        # prettier --write . (format:check in CI)
-yarn deploy:dev    # only when the user asks; never deploy production yourself
-```
+In `README.md`. Deploy to dev only when the user asks, and never deploy production yourself.
 
 ## Layout
 
