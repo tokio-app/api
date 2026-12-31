@@ -94,7 +94,7 @@ The website's report page (`/report/`) opens an issue in `tokio-app/tokio` for s
 - What was typed shows word for word in the issue. Mentions, issue links, pictures, HTML and Markdown don't work in it; plain web addresses do.
 - `logs` goes in the issue too, folded: Tokio leaves names out of `report.txt`, and older versions' exports don't have it.
 - The body is the JSON on one line, a line break, and the files' bytes one after another. They pass straight through to a release of a private repository, `tokio-app/report-files`, and the issue gets a link only maintainers can open. When they can't be saved, the issue says so.
-- The issue form's headings (`.github/ISSUE_TEMPLATE/` in `tokio-app/tokio`) and labels are copied in `src/reports.ts`.
+- The issue form's headings (`.github/ISSUE_TEMPLATE/` in `tokio-app/tokio`) labels and types are copied in `src/reports.ts`. Renaming an issue type in the organization breaks reports until it's changed there too.
 
 ## Privacy
 

@@ -186,6 +186,8 @@ export function issueOf(report: Report, files: string | null = null) {
       "---\n_Sent from the website's report page. Its author gets no notifications, only this issue's link._",
     ].join("\n\n"),
     labels: [bug ? "bug" : "enhancement"],
+    // The organization's issue types: GitHub refuses an issue with another name
+    type: bug ? "Bug" : "Feature",
     // As the issue forms do, so it's notified
     assignees: ["akuqt"],
   };
