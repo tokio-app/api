@@ -1,3 +1,4 @@
+import { Body } from "./body";
 import {
   openIssue,
   parseReport,
@@ -28,6 +29,7 @@ export interface Env extends RobloxEnv, ReportsEnv {
 const MAX_MESSAGE_BYTES = 1024;
 const PAIR_TRIES_PER_HOUR = 10;
 const REPORTS = "/v1/reports";
+// What's typed and the logs; the files come after
 const MAX_REPORT_BYTES = 256 * 1024;
 const REPORTS_PER_HOUR = 5;
 // Everyone's together, so a crowd of bots can't flood the repository
@@ -99,9 +101,9 @@ async function readBytes(request: Request, max: number): Promise<ArrayBuffer> {
   return bytes;
 }
 
-async function readJson(from: Request | Response): Promise<unknown> {
+function parseJson(text: string): unknown {
   try {
-    return await from.json();
+    return JSON.parse(text);
   } catch {
     throw new Fail(400, "bad_request");
   }
@@ -139,7 +141,7 @@ const pair: Handler = async ({ request, env, trace }) => {
     [`token:${hash}`, PAIR_TRIES_PER_HOUR],
     [`ip:${await sha256(ip(request))}`, PAIR_TRIES_PER_HOUR],
   ]);
-  const body = await readJson(request);
+  const body = parseJson(await request.text());
   if (!isObject(body) || typeof body.code !== "string")
     throw new Fail(400, "bad_request");
   const code = body.code.toUpperCase();
@@ -250,18 +252,26 @@ const report: Handler = async ({ request, env, trace }) => {
   if (request.headers.get("origin") !== env.SITE_ORIGIN)
     throw new Fail(403, "forbidden");
   await limit(env.IP_LIMIT, `report:${ip(request)}`, "60");
-  const body = await readJson(
-    new Response(await readBytes(request, MAX_REPORT_BYTES)),
-  );
-  if (!isObject(body)) throw new Fail(400, "bad_request");
-  const parsed = parseReport(body);
-  // Before the count, so what isn't a person can't use up everyone's
-  await verifyVisitor(env, body.token);
-  await countTries(env, [
-    [`report:${await sha256(ip(request))}`, REPORTS_PER_HOUR],
-    ["report:all", ALL_REPORTS_PER_HOUR],
-  ]);
-  return Response.json(await openIssue(env, trace, parsed), { status: 201 });
+  if (!request.body) throw new Fail(400, "bad_request");
+  const body = new Body(request.body);
+  try {
+    const line = await body.line(MAX_REPORT_BYTES);
+    if (line === null) throw new Fail(413, "too_large");
+    const sent = parseJson(line);
+    if (!isObject(sent)) throw new Fail(400, "bad_request");
+    const parsed = parseReport(sent);
+    // Before the count, so what isn't a person can't use up everyone's
+    await verifyVisitor(env, sent.token);
+    await countTries(env, [
+      [`report:${await sha256(ip(request))}`, REPORTS_PER_HOUR],
+      ["report:all", ALL_REPORTS_PER_HOUR],
+    ]);
+    return Response.json(await openIssue(env, trace, parsed, body), {
+      status: 201,
+    });
+  } finally {
+    await body.drain().catch(() => {});
+  }
 };
 
 const ROUTES: Record<string, Record<string, Handler>> = {

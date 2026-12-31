@@ -9,7 +9,7 @@ import {
   vi,
 } from "vitest";
 import worker, { type Env } from "../src/index";
-import { GITHUB, literal, SITEVERIFY } from "../src/reports";
+import { GITHUB, literal, SITEVERIFY, UPLOADS } from "../src/reports";
 
 const allow: RateLimit = { limit: async () => ({ success: true }) };
 const SITE = "https://site.test";
@@ -43,6 +43,7 @@ interface Sent {
 }
 let sent: Sent[];
 let logged: string[];
+let upload: () => Response;
 let answers: Record<string, () => Response>;
 let clock = 1_900_000_000_000;
 let address: string;
@@ -70,9 +71,12 @@ beforeEach(() => {
     sent.push({
       url,
       headers: new Headers(init?.headers),
-      body: JSON.parse(String(init?.body)),
+      body:
+        init?.body instanceof ReadableStream
+          ? await new Response(init.body).arrayBuffer()
+          : JSON.parse(String(init?.body)),
     });
-    const answer = answers[url];
+    const answer = url.startsWith(UPLOADS) ? upload : answers[url];
     if (!answer) throw new Error(`unexpected fetch ${url}`);
     return answer();
   });
@@ -110,7 +114,7 @@ const send = (
       },
       body:
         method === "POST"
-          ? typeof body === "string"
+          ? typeof body === "string" || body instanceof Blob
             ? body
             : JSON.stringify(body)
           : undefined,
@@ -285,6 +289,115 @@ describe("POST /reports", () => {
     const lines = logged.join("\n");
     expect(lines).toContain('"github":500');
     expect(lines).not.toMatch(/sound|OBS|203\.0/);
+  });
+});
+
+describe("a report's images and video", () => {
+  const RELEASE = `${GITHUB}/repos/tokio-app/files/releases`;
+  const PAGE = "https://github.com/tokio-app/files/releases/tag/x";
+  const bytes = (start: string, size: number) => {
+    const file = new Uint8Array(size).fill(120);
+    file.set(Uint8Array.from(start, (c) => c.charCodeAt(0)));
+    return file;
+  };
+  const jpg = { kind: "jpg", file: bytes("\xFF\xD8\xFF\xE0", 5000) };
+  const mp4 = { kind: "mp4", file: bytes("\0\0\0 ftypisom", 9000) };
+  const uploads = () => sent.filter((s) => s.url.startsWith(UPLOADS));
+  const withFiles = (
+    files: { kind: string; file: Uint8Array; size?: number }[],
+    report: object = bug,
+  ) =>
+    send(
+      new Blob([
+        JSON.stringify({
+          ...report,
+          files: files.map(({ kind, file, size }) => ({
+            kind,
+            size: size ?? file.length,
+          })),
+        }),
+        "\n",
+        ...files.map(({ file }) => file),
+      ]),
+    );
+  beforeEach(() => {
+    answers[RELEASE] = () =>
+      Response.json({ id: 9, html_url: PAGE }, { status: 201 });
+    upload = () => Response.json({}, { status: 201 });
+  });
+
+  it("passes each on, byte for byte, with a token of their own", async () => {
+    const res = await withFiles([jpg, mp4, jpg]);
+    expect(res.status).toBe(201);
+
+    const [one, two, three] = uploads();
+    expect(one!.url).toBe(
+      `${UPLOADS}/repos/tokio-app/files/releases/9/assets?name=1.jpg`,
+    );
+    expect(two!.url).toMatch(/name=2\.mp4$/);
+    expect(two!.headers.get("content-type")).toBe("video/mp4");
+    expect(two!.headers.get("authorization")).toBe("Bearer files-only");
+    expect(new Uint8Array(one!.body)).toEqual(jpg.file);
+    expect(new Uint8Array(two!.body)).toEqual(mp4.file);
+    expect(new Uint8Array(three!.body)).toEqual(jpg.file);
+    expect(issue().body).toContain(
+      `### Images and videos\n\n[3 sent](${PAGE})`,
+    );
+    // The App never gets to write files
+    expect(
+      sent.find((s) => s.url.endsWith("/access_tokens"))!.body.permissions,
+    ).toEqual({ issues: "write" });
+  });
+
+  it("takes a video of 50 MB, and none bigger", async () => {
+    const big = (extra = 0) => ({
+      kind: "mkv",
+      file: bytes("\x1A\x45\xDF\xA3", 50 * 1024 * 1024 + extra),
+    });
+    expect((await withFiles([big()])).status).toBe(201);
+    expect(uploads()[0]!.body.byteLength).toBe(50 * 1024 * 1024);
+    expect((await withFiles([big(1)])).status).toBe(400);
+  });
+
+  it("still opens the issue when they can't be saved, and says so", async () => {
+    const failed = "_1 sent, but they couldn't all be saved._";
+    // Refused, cut short, and not what it says it is
+    upload = () => new Response("expired", { status: 401 });
+    expect((await withFiles([mp4], feature)).status).toBe(201);
+    expect(issue().body).toContain(failed);
+    upload = () => Response.json({}, { status: 201 });
+    for (const file of [
+      { ...mp4, size: 20_000 },
+      { ...mp4, file: bytes("MZ", 9000) },
+      { ...jpg, kind: "webm" },
+    ]) {
+      expect((await withFiles([file])).status).toBe(201);
+      expect(sent.at(-1)!.body.body).toContain(failed);
+    }
+  });
+
+  it("asks for no release without files", async () => {
+    await send(bug);
+    expect(sent.some((s) => s.url === RELEASE)).toBe(false);
+    expect(issue().body).not.toContain("Images");
+  });
+
+  it("refuses other kinds, too many and too big, saving nothing", async () => {
+    for (const files of [
+      "x",
+      [5],
+      [null],
+      [{ kind: "exe", size: 5 }],
+      [{ kind: "constructor", size: 5 }],
+      [{ kind: "jpg", size: 0 }],
+      [{ kind: "jpg", size: 1.5 }],
+      [{ kind: "jpg", size: 3 * 1024 * 1024 + 1 }],
+      Array(4).fill({ kind: "jpg", size: 5 }),
+      Array(2).fill({ kind: "mp4", size: 5 }),
+    ])
+      expect((await send({ ...bug, files })).status).toBe(400);
+    await withFiles([jpg], { ...bug, token: "a-bot" });
+    expect(sent.every((s) => s.url === SITEVERIFY)).toBe(true);
   });
 });
 

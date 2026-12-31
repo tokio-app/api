@@ -17,6 +17,7 @@
         "ROBLOX_UNIVERSE_ID": "10779578237",
         "SITE_ORIGIN": "https://tokio.ialfaro.com",
         "GITHUB_REPO": "tokio-app/tokio",
+        "FILES_REPO": "tokio-app/report-files",
         "GITHUB_APP_ID": "",
         "GITHUB_INSTALLATION_ID": "",
       },
@@ -52,6 +53,7 @@
         // The website's own dev server, and a private repository for its tries
         "SITE_ORIGIN": "http://localhost:4321",
         "GITHUB_REPO": "tokio-app/report-test",
+        "FILES_REPO": "tokio-app/report-files",
         "GITHUB_APP_ID": "",
         "GITHUB_INSTALLATION_ID": "",
       },

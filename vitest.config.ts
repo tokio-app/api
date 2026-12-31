@@ -15,6 +15,8 @@ export default defineConfig({
           GITHUB_APP_ID: "7",
           GITHUB_INSTALLATION_ID: "8",
           TURNSTILE_SECRET: "test-secret",
+          FILES_REPO: "tokio-app/files",
+          FILES_TOKEN: "files-only",
           TEST_MIGRATIONS: await readD1Migrations("./migrations"),
         },
       },
