@@ -15,6 +15,11 @@
       "vars": {
         "HOST": "api.tokio.ialfaro.com",
         "ROBLOX_UNIVERSE_ID": "10779578237",
+        "SITE_ORIGIN": "https://tokio.ialfaro.com",
+        "GITHUB_REPO": "tokio-app/tokio",
+        "FILES_REPO": "tokio-app/report-files",
+        "GITHUB_APP_ID": "6484142",
+        "GITHUB_INSTALLATION_ID": "199894472",
       },
       "d1_databases": [
         {
@@ -45,6 +50,12 @@
       "vars": {
         "HOST": "api-dev.ialfaro.dev",
         "ROBLOX_UNIVERSE_ID": "10779578379",
+        // The website's own dev server, and a private repository for its tries
+        "SITE_ORIGIN": "http://localhost:4321",
+        "GITHUB_REPO": "tokio-app/report-test",
+        "FILES_REPO": "tokio-app/report-files",
+        "GITHUB_APP_ID": "",
+        "GITHUB_INSTALLATION_ID": "",
       },
       "d1_databases": [
         {
