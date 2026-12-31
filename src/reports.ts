@@ -20,10 +20,13 @@ export interface ReportsEnv {
   TURNSTILE_SECRET: string;
 }
 
+// Tokio's report.txt (MAX_REPORT in tokio's src/main/logger). An issue's body
+// holds 65,536 characters, and escaping can double what's typed.
+const MAX_LOGS = 40_000;
 const SYSTEMS = ["Windows", "macOS", "Linux"];
 
 export type Report = { title: string; text: string } & (
-  | { kind: "bug"; system: string; version: string }
+  | { kind: "bug"; system: string; version: string; logs: string }
   | { kind: "feature"; why: string }
 );
 
@@ -46,7 +49,13 @@ export function parseReport(body: Record<string, unknown>): Report {
   const system = field("system", 10);
   if (body.kind !== "bug" || !SYSTEMS.includes(system))
     throw new Fail(400, "bad_request");
-  return { ...base, kind: "bug", system, version: field("version", 40, false) };
+  return {
+    ...base,
+    kind: "bug",
+    system,
+    version: field("version", 40, false),
+    logs: field("logs", MAX_LOGS, false),
+  };
 }
 
 // No control characters but line breaks and tabs, and none that hide or
@@ -83,6 +92,14 @@ export const literal = (text: string) =>
     )
     .join("");
 
+/** Logs, folded, in a code block, where GitHub links and formats nothing. */
+function foldedLogs(logs: string): string {
+  // Longer than any run of backticks inside, so nothing closes it early
+  const runs = logs.match(/`+/g) ?? [];
+  const fence = "`".repeat(Math.max(3, ...runs.map((r) => r.length + 1)));
+  return `<details>\n<summary>Logs</summary>\n\n${fence}text\n${logs}\n${fence}\n\n</details>`;
+}
+
 /** The issue, under the same headings as the repository's issue forms. */
 export function issueOf(report: Report) {
   const bug = report.kind === "bug";
@@ -103,6 +120,9 @@ export function issueOf(report: Report) {
         ([heading, text]) =>
           `### ${heading}\n\n${text ? literal(text) : "_No response_"}`,
       ),
+      ...(report.kind === "bug" && report.logs
+        ? [foldedLogs(report.logs)]
+        : []),
       "---\n_Sent from the website's report page. Its author gets no notifications, only this issue's link._",
     ].join("\n\n"),
     labels: [bug ? "bug" : "enhancement"],

@@ -154,6 +154,22 @@ describe("POST /reports", () => {
     );
   });
 
+  it("folds the logs in a code block nothing inside can close", async () => {
+    const logs = "[error] @someone #5 <b>\n```\n````\nend </details>";
+    expect((await send({ ...bug, logs })).status).toBe(201);
+    expect(issue().body).toContain(
+      `<summary>Logs</summary>\n\n\`\`\`\`\`text\n${logs}\n\`\`\`\`\`\n\n</details>`,
+    );
+    await send(bug);
+    expect(sent.at(-1)!.body.body).not.toContain("<summary>");
+  });
+
+  it("fits the longest report in an issue", async () => {
+    await send({ ...bug, text: "*".repeat(5000), logs: "x".repeat(40_000) });
+    expect(issue().body.length).toBeLessThan(65_536);
+    expect((await send({ ...bug, logs: "x".repeat(40_001) })).status).toBe(400);
+  });
+
   it("signs in as the App, with a token for that repository's issues only", async () => {
     await send(bug);
     const [check, access, created] = sent;
@@ -216,7 +232,9 @@ describe("POST /reports", () => {
       "{",
     ];
     for (const body of bad) expect((await send(body)).status).toBe(400);
-    expect((await send({ ...bug, text: "a".repeat(40_000) })).status).toBe(413);
+    expect((await send({ ...bug, text: "a".repeat(300_000) })).status).toBe(
+      413,
+    );
     expect(sent).toEqual([]);
   });
 

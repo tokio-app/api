@@ -31,7 +31,7 @@ Every error is JSON, `{ "error": "<code>" }`:
 | 404    | `not_in_game`        | `GET /roblox/heartbeat`: the player isn't in any of our games                  |
 | 404    | `not_found`          | no such route                                                                  |
 | 405    | `method_not_allowed` | the route doesn't take that method (`allow` lists the ones it does)            |
-| 413    | `too_large`          | `POST /roblox/publish`: over 1024 bytes; `POST /reports`: over 32 KB           |
+| 413    | `too_large`          | `POST /roblox/publish`: over 1024 bytes; `POST /reports`: over 256 KB          |
 | 429    | `rate_limited`       | a limit below, or Roblox's own; `retry-after` (seconds) says when to try again |
 | 500    | `internal`           | the relay itself failed                                                        |
 | 502    | `upstream`           | Roblox, GitHub or Turnstile failed or didn't answer                            |
@@ -83,6 +83,7 @@ The website's report page (`/report/`) opens an issue in `tokio-app/tokio` for s
 | `title`   | both      | up to 100 characters                                           |
 | `text`    | both      | up to 5000: what happened, or what Tokio should do             |
 | `system`  | `bug`     | `Windows`, `macOS` or `Linux`                                  |
+| `logs`    | `bug`     | the `report.txt` of Tokio's log export, up to 40,000, or empty |
 | `version` | `bug`     | Tokio's, up to 40, or empty                                    |
 | `why`     | `feature` | what it's for, up to 2000, or empty                            |
 | `token`   | both      | Turnstile's, which works once: a failed report needs a new one |
@@ -91,6 +92,7 @@ The website's report page (`/report/`) opens an issue in `tokio-app/tokio` for s
 - 5 an hour per IP and 30 an hour from everyone, counted once Turnstile takes the token.
 - Only the website may call it: other origins get `403 forbidden`, and CORS allows the website's alone.
 - What was typed shows word for word in the issue. Mentions, issue links, pictures, HTML and Markdown don't work in it; plain web addresses do.
+- `logs` goes in the issue too, folded: Tokio leaves names out of `report.txt`, and older versions' exports don't have it.
 - The issue form's headings (`.github/ISSUE_TEMPLATE/` in `tokio-app/tokio`) and labels are copied in `src/reports.ts`.
 
 ## Privacy

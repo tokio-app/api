@@ -28,7 +28,7 @@ export interface Env extends RobloxEnv, ReportsEnv {
 const MAX_MESSAGE_BYTES = 1024;
 const PAIR_TRIES_PER_HOUR = 10;
 const REPORTS = "/v1/reports";
-const MAX_REPORT_BYTES = 32 * 1024;
+const MAX_REPORT_BYTES = 256 * 1024;
 const REPORTS_PER_HOUR = 5;
 // Everyone's together, so a crowd of bots can't flood the repository
 const ALL_REPORTS_PER_HOUR = 30;
