@@ -35,3 +35,4 @@ In `README.md`. Deploy to dev only when the user asks, and never deploy producti
 - Production's route catches every host of its zone: anything not for `env.HOST` must go out untouched with `fetch(request)`.
 - Workers rate-limit bindings take only 10 s or 60 s periods and are per location, so the hourly limits, for pairing and for reports, are counted in D1 (`pair_tries`).
 - The places cache lives in isolate memory, so tests move `Date.now` an hour per test.
+- `resolutions` in `package.json` force `ws` 8.23.4 or later onto `miniflare`, which pins a version with security alerts (the user's call). Drop it once `miniflare` asks for a fixed one.
