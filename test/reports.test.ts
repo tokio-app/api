@@ -138,6 +138,7 @@ describe("POST /reports", () => {
     expect(issue()).toMatchObject({
       title: "[Bug]: No sound in OBS",
       labels: ["bug"],
+      type: "Bug",
     });
     expect(issue().body).toContain(
       "### What happened?\n\nAlerts show but don't sound.",
@@ -156,6 +157,7 @@ describe("POST /reports", () => {
     expect(issue()).toMatchObject({
       title: "[FR]: Pause with a gift",
       labels: ["enhancement"],
+      type: "Feature",
     });
     expect(issue().body).toContain(
       "### Describe the solution you'd like\n\nA gift that pauses the timer.",
