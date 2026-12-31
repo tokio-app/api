@@ -231,7 +231,7 @@ describe("POST /reports", () => {
       { ...bug, title: "  " },
       { ...bug, text: "" },
       { ...bug, text: "a".repeat(5001) },
-      { ...bug, title: "a".repeat(101) },
+      { ...bug, title: "a".repeat(71) },
       { ...bug, system: "TempleOS" },
       { ...bug, kind: "other" },
       { ...bug, version: 7 },

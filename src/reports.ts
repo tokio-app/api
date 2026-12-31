@@ -83,7 +83,7 @@ export function parseReport(body: Record<string, unknown>): Report {
     return text;
   };
   const base = {
-    title: field("title", 100).replace(/\s+/g, " "),
+    title: field("title", 70).replace(/\s+/g, " "),
     text: field("text", 5000),
     files: parseFiles(body.files ?? []),
   };

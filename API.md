@@ -80,7 +80,7 @@ The website's report page (`/report/`) opens an issue in `tokio-app/tokio` for s
 | Field     | For   | What                                                                                                           |
 | --------- | ----- | -------------------------------------------------------------------------------------------------------------- |
 | `kind`    | both  | `bug` or `feature`                                                                                             |
-| `title`   | both  | up to 100 characters                                                                                           |
+| `title`   | both  | up to 70 characters                                                                                            |
 | `text`    | both  | up to 5000: what happened, or what Tokio should do                                                             |
 | `system`  | `bug` | `Windows`, `macOS` or `Linux`                                                                                  |
 | `logs`    | `bug` | the `report.txt` of Tokio's log export, up to 40,000, or empty                                                 |
