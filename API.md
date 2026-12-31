@@ -1,6 +1,6 @@
 # API v1
 
-What Tokio, the desktop app, calls. The Roblox routes carry the messages and items of `../tokio-roblox/PROTOCOL.md`; change both together. Once v1 ships, nothing here changes: a breaking change is `/v2`.
+What Tokio, the desktop app, and its website call. The Roblox routes carry the messages and items of `../tokio-roblox/PROTOCOL.md`; change both together. Once v1 ships, nothing here changes: a breaking change is `/v2`.
 
 ## Hosts
 
@@ -15,7 +15,7 @@ Tokio has the production URL built in (`NOTE: DO NOT CHANGE` there); `TOKIO_ROBL
 
 - `Authorization: Bearer <token>`, where the token is 32 random bytes in base64url (43 characters), made by each Tokio install.
 - The relay stores only the token's SHA-256, in hex, with the Roblox user it's paired to.
-- Every route needs it but `GET /roblox/places`.
+- Every route needs it but `GET /roblox/places` and `POST /reports`.
 
 ## Errors
 
@@ -25,14 +25,16 @@ Every error is JSON, `{ "error": "<code>" }`:
 | ------ | -------------------- | ------------------------------------------------------------------------------ |
 | 400    | `bad_request`        | the body isn't the JSON the route takes                                        |
 | 401    | `unauthorized`       | no token, or one that isn't paired                                             |
+| 403    | `check_failed`       | `POST /reports`: Turnstile didn't take the token                               |
+| 403    | `forbidden`          | `POST /reports`: not from the website's pages                                  |
 | 404    | `code_not_found`     | `POST /roblox/pair`: no such code, or it expired                               |
 | 404    | `not_in_game`        | `GET /roblox/heartbeat`: the player isn't in any of our games                  |
 | 404    | `not_found`          | no such route                                                                  |
 | 405    | `method_not_allowed` | the route doesn't take that method (`allow` lists the ones it does)            |
-| 413    | `too_large`          | `POST /roblox/publish`: over 1024 bytes                                        |
+| 413    | `too_large`          | `POST /roblox/publish`: over 1024 bytes; `POST /reports`: over 32 KB           |
 | 429    | `rate_limited`       | a limit below, or Roblox's own; `retry-after` (seconds) says when to try again |
 | 500    | `internal`           | the relay itself failed                                                        |
-| 502    | `upstream`           | Roblox failed or didn't answer                                                 |
+| 502    | `upstream`           | Roblox, GitHub or Turnstile failed or didn't answer                            |
 
 Per-IP limits count an IPv6 address by its /64.
 
@@ -69,7 +71,31 @@ Unlinks the token. `204`, also when it wasn't linked.
 - No token, so Tokio can fill its pickers before pairing.
 - 30 a minute per IP.
 
+## Website routes
+
+### `POST /reports`
+
+The website's report page (`/report/`) opens an issue in `tokio-app/tokio` for someone without a GitHub account.
+
+| Field     | For       | What                                                           |
+| --------- | --------- | -------------------------------------------------------------- |
+| `kind`    | both      | `bug` or `feature`                                             |
+| `title`   | both      | up to 100 characters                                           |
+| `text`    | both      | up to 5000: what happened, or what Tokio should do             |
+| `system`  | `bug`     | `Windows`, `macOS` or `Linux`                                  |
+| `version` | `bug`     | Tokio's, up to 40, or empty                                    |
+| `why`     | `feature` | what it's for, up to 2000, or empty                            |
+| `token`   | both      | Turnstile's, which works once: a failed report needs a new one |
+
+- `201 { "number": 12, "url": "https://github.com/tokio-app/tokio/issues/12" }`.
+- 5 an hour per IP and 30 an hour from everyone, counted once Turnstile takes the token.
+- Only the website may call it: other origins get `403 forbidden`, and CORS allows the website's alone.
+- What was typed shows word for word in the issue. Mentions, issue links, pictures, HTML and Markdown don't work in it; plain web addresses do.
+- The issue form's headings (`.github/ISSUE_TEMPLATE/` in `tokio-app/tokio`) and labels are copied in `src/reports.ts`.
+
 ## Privacy
 
 - The relay never logs or stores a message, a heartbeat or a name.
-- Logs keep the route, the status, the time taken and Roblox's status.
+- A report goes to GitHub, where it's public, and is never logged or stored here.
+- The hourly limits keep a hash of the IP or the token until the first try after that hour.
+- Logs keep the route, the status, the time taken and Roblox's and GitHub's statuses.

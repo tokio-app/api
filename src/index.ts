@@ -1,4 +1,10 @@
 import {
+  openIssue,
+  parseReport,
+  type ReportsEnv,
+  verifyVisitor,
+} from "./reports";
+import {
   deleteItem,
   Fail,
   getItem,
@@ -9,7 +15,7 @@ import {
   type Trace,
 } from "./roblox";
 
-export interface Env extends RobloxEnv {
+export interface Env extends RobloxEnv, ReportsEnv {
   /** The one host this Worker answers; every other host on the zone goes to its origin. */
   HOST: string;
   DB: D1Database;
@@ -21,6 +27,11 @@ export interface Env extends RobloxEnv {
 
 const MAX_MESSAGE_BYTES = 1024;
 const PAIR_TRIES_PER_HOUR = 10;
+const REPORTS = "/v1/reports";
+const MAX_REPORT_BYTES = 32 * 1024;
+const REPORTS_PER_HOUR = 5;
+// Everyone's together, so a crowd of bots can't flood the repository
+const ALL_REPORTS_PER_HOUR = 30;
 const PLACES_TTL_MS = 60_000;
 const CODE = /^[23456789ABCDEFGHJKLMNPQRSTUVWXYZ]{6}$/;
 const BEARER = /^Bearer ([A-Za-z0-9_-]{43})$/;
@@ -79,9 +90,18 @@ function ip(request: Request): string {
     .join(":")}::/64`;
 }
 
-async function readJson(request: Request): Promise<unknown> {
+/** The request's body; 413 past `max` bytes. */
+async function readBytes(request: Request, max: number): Promise<ArrayBuffer> {
+  if (Number(request.headers.get("content-length")) > max)
+    throw new Fail(413, "too_large");
+  const bytes = await request.arrayBuffer();
+  if (bytes.byteLength > max) throw new Fail(413, "too_large");
+  return bytes;
+}
+
+async function readJson(from: Request | Response): Promise<unknown> {
   try {
-    return await request.json();
+    return await from.json();
   } catch {
     throw new Fail(400, "bad_request");
   }
@@ -90,24 +110,21 @@ async function readJson(request: Request): Promise<unknown> {
 const isObject = (v: unknown): v is Record<string, unknown> =>
   !!v && typeof v === "object" && !Array.isArray(v);
 
-/** Counts a pairing try for the token and the IP (hashed) in this hour; 429 past 10 of either. */
-async function countPairTry(
+/** Counts a try for each key in this hour; 429 past any key's limit. */
+async function countTries(
   env: Env,
-  hash: string,
-  request: Request,
+  limits: [key: string, max: number][],
 ): Promise<void> {
   const now = Date.now();
   const hour = Math.floor(now / 3_600_000);
   const bump = env.DB.prepare(
     "INSERT INTO pair_tries (key, hour, count) VALUES (?, ?, 1) ON CONFLICT (key, hour) DO UPDATE SET count = count + 1 RETURNING count",
   );
-  const [, token, address] = await env.DB.batch<{ count: number }>([
+  const [, ...counted] = await env.DB.batch<{ count: number }>([
     env.DB.prepare("DELETE FROM pair_tries WHERE hour < ?").bind(hour),
-    bump.bind(`token:${hash}`, hour),
-    bump.bind(`ip:${await sha256(ip(request))}`, hour),
+    ...limits.map(([key]) => bump.bind(key, hour)),
   ]);
-  const counts = [token, address].map((r) => r?.results[0]?.count ?? 0);
-  if (counts.some((c) => c > PAIR_TRIES_PER_HOUR)) {
+  if (limits.some(([, max], i) => (counted[i]?.results[0]?.count ?? 0) > max)) {
     throw new Fail(
       429,
       "rate_limited",
@@ -118,7 +135,10 @@ async function countPairTry(
 
 const pair: Handler = async ({ request, env, trace }) => {
   const hash = await tokenHash(request);
-  await countPairTry(env, hash, request);
+  await countTries(env, [
+    [`token:${hash}`, PAIR_TRIES_PER_HOUR],
+    [`ip:${await sha256(ip(request))}`, PAIR_TRIES_PER_HOUR],
+  ]);
   const body = await readJson(request);
   if (!isObject(body) || typeof body.code !== "string")
     throw new Fail(400, "bad_request");
@@ -160,10 +180,7 @@ const sendMessage: Handler = async ({ request, env, trace }) => {
   await limit(env.TOKEN_LIMIT, `publish:${hash}`, "10");
   const userId = await pairedUser(env, hash);
 
-  if (Number(request.headers.get("content-length")) > MAX_MESSAGE_BYTES)
-    throw new Fail(413, "too_large");
-  const bytes = await request.arrayBuffer();
-  if (bytes.byteLength > MAX_MESSAGE_BYTES) throw new Fail(413, "too_large");
+  const bytes = await readBytes(request, MAX_MESSAGE_BYTES);
   let text: string;
   let message: unknown;
   try {
@@ -218,7 +235,37 @@ const places: Handler = async ({ request, env, trace }) => {
   });
 };
 
+/** What a browser asks before the website's page may send a report. */
+const allowReport: Handler = async () =>
+  new Response(null, {
+    status: 204,
+    headers: {
+      "access-control-allow-methods": "POST",
+      "access-control-allow-headers": "content-type",
+      "access-control-max-age": "86400",
+    },
+  });
+
+const report: Handler = async ({ request, env, trace }) => {
+  if (request.headers.get("origin") !== env.SITE_ORIGIN)
+    throw new Fail(403, "forbidden");
+  await limit(env.IP_LIMIT, `report:${ip(request)}`, "60");
+  const body = await readJson(
+    new Response(await readBytes(request, MAX_REPORT_BYTES)),
+  );
+  if (!isObject(body)) throw new Fail(400, "bad_request");
+  const parsed = parseReport(body);
+  // Before the count, so what isn't a person can't use up everyone's
+  await verifyVisitor(env, body.token);
+  await countTries(env, [
+    [`report:${await sha256(ip(request))}`, REPORTS_PER_HOUR],
+    ["report:all", ALL_REPORTS_PER_HOUR],
+  ]);
+  return Response.json(await openIssue(env, trace, parsed), { status: 201 });
+};
+
 const ROUTES: Record<string, Record<string, Handler>> = {
+  [REPORTS]: { POST: report, OPTIONS: allowReport },
   "/v1/roblox/pair": { POST: pair, DELETE: unpair },
   "/v1/roblox/publish": { POST: sendMessage },
   "/v1/roblox/heartbeat": { GET: heartbeat },
@@ -260,6 +307,9 @@ export default {
         response = error(500, "internal");
       }
     }
+    // On failures too, or the page couldn't read what went wrong
+    if (url.pathname === REPORTS)
+      response.headers.set("access-control-allow-origin", env.SITE_ORIGIN);
     // Never a body, a token, a code, a name or a user id.
     console.log(
       JSON.stringify({
@@ -267,6 +317,7 @@ export default {
         status: response.status,
         ms: Date.now() - started,
         roblox: trace.roblox,
+        github: trace.github,
       }),
     );
     return response;

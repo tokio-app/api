@@ -8,9 +8,11 @@ export interface RobloxEnv {
   ROBLOX_UNIVERSE_ID: string;
 }
 
-/** What one request saw of Roblox, for its log line: the last status, or how the call failed. */
+/** What one request saw of the services behind it, for its log line. Of Roblox: the last status, or how the call failed. */
 export interface Trace {
   roblox: number | "timeout" | "network" | null;
+  /** GitHub's last status, on the report route. */
+  github?: number;
 }
 
 /** A failure the handler answers with `{ error: code }`. */
