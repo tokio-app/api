@@ -77,17 +77,16 @@ Unlinks the token. `204`, also when it wasn't linked.
 
 The website's report page (`/report/`) opens an issue in `tokio-app/tokio` for someone without a GitHub account.
 
-| Field     | For       | What                                                                                                           |
-| --------- | --------- | -------------------------------------------------------------------------------------------------------------- |
-| `kind`    | both      | `bug` or `feature`                                                                                             |
-| `title`   | both      | up to 100 characters                                                                                           |
-| `text`    | both      | up to 5000: what happened, or what Tokio should do                                                             |
-| `system`  | `bug`     | `Windows`, `macOS` or `Linux`                                                                                  |
-| `logs`    | `bug`     | the `report.txt` of Tokio's log export, up to 40,000, or empty                                                 |
-| `files`   | both      | what follows, in order: `{ kind, size }`, up to 3 `jpg` of 3 MB and one `mp4`, `mov`, `webm` or `mkv` of 50 MB |
-| `version` | `bug`     | Tokio's, up to 40, or empty                                                                                    |
-| `why`     | `feature` | what it's for, up to 2000, or empty                                                                            |
-| `token`   | both      | Turnstile's, which works once: a failed report needs a new one                                                 |
+| Field     | For   | What                                                                                                           |
+| --------- | ----- | -------------------------------------------------------------------------------------------------------------- |
+| `kind`    | both  | `bug` or `feature`                                                                                             |
+| `title`   | both  | up to 100 characters                                                                                           |
+| `text`    | both  | up to 5000: what happened, or what Tokio should do                                                             |
+| `system`  | `bug` | `Windows`, `macOS` or `Linux`                                                                                  |
+| `logs`    | `bug` | the `report.txt` of Tokio's log export, up to 40,000, or empty                                                 |
+| `files`   | both  | what follows, in order: `{ kind, size }`, up to 3 `jpg` of 3 MB and one `mp4`, `mov`, `webm` or `mkv` of 50 MB |
+| `version` | `bug` | Tokio's, up to 40, or empty                                                                                    |
+| `token`   | both  | Turnstile's, which works once: a failed report needs a new one                                                 |
 
 - `201 { "number": 12, "url": "https://github.com/tokio-app/tokio/issues/12" }`.
 - 5 an hour per IP and 30 an hour from everyone, counted once Turnstile takes the token.

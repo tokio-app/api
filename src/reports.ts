@@ -69,7 +69,7 @@ export interface ReportFile {
 
 export type Report = { title: string; text: string; files: ReportFile[] } & (
   | { kind: "bug"; system: string; version: string; logs: string }
-  | { kind: "feature"; why: string }
+  | { kind: "feature" }
 );
 
 /** The report in a request's body, trimmed; 400 when a field is missing, too long or unknown. */
@@ -87,8 +87,7 @@ export function parseReport(body: Record<string, unknown>): Report {
     text: field("text", 5000),
     files: parseFiles(body.files ?? []),
   };
-  if (body.kind === "feature")
-    return { ...base, kind: "feature", why: field("why", 2000, false) };
+  if (body.kind === "feature") return { ...base, kind: "feature" };
   const system = field("system", 10);
   if (body.kind !== "bug" || !SYSTEMS.includes(system))
     throw new Fail(400, "bad_request");
@@ -172,10 +171,7 @@ export function issueOf(report: Report, files: string | null = null) {
         ["Tokio version", report.version],
         ["Operating system", report.system],
       ]
-    : [
-        ["Describe the solution you'd like", report.text],
-        ["What would you use it for?", report.why],
-      ];
+    : [["Describe the solution you'd like", report.text]];
   return {
     title: `${bug ? "[Bug]" : "[FR]"}: ${report.title}`,
     body: [

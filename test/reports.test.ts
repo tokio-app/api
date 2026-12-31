@@ -95,7 +95,6 @@ const feature = {
   kind: "feature",
   title: "Pause with a gift",
   text: "A gift that pauses the timer.",
-  why: "",
   token: "a-person",
 };
 
@@ -147,14 +146,19 @@ describe("POST /reports", () => {
     expect(issue().body).toContain("### Operating system\n\nWindows");
   });
 
-  it("opens a request, saying what was left empty", async () => {
+  it("says what was left empty", async () => {
+    await send({ ...bug, version: "" });
+    expect(issue().body).toContain("### Tokio version\n\n_No response_");
+  });
+
+  it("opens an idea under its own form's heading", async () => {
     expect((await send(feature)).status).toBe(201);
     expect(issue()).toMatchObject({
       title: "[FR]: Pause with a gift",
       labels: ["enhancement"],
     });
     expect(issue().body).toContain(
-      "### What would you use it for?\n\n_No response_",
+      "### Describe the solution you'd like\n\nA gift that pauses the timer.",
     );
   });
 
@@ -231,7 +235,6 @@ describe("POST /reports", () => {
       { ...bug, system: "TempleOS" },
       { ...bug, kind: "other" },
       { ...bug, version: 7 },
-      { ...feature, why: "a".repeat(2001) },
       [],
       "{",
     ];
