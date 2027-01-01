@@ -18,7 +18,7 @@ Tokio's online API: a Cloudflare Worker at `api.tokio.ialfaro.com`, with dev at 
 
 ## Commands
 
-In `README.md`. Deploy to dev only when the user asks, and never deploy production yourself.
+In `README.md`. Deploy to dev only when the user asks. Production is deployed only with the `deploy-api` skill (`../tokio/.claude/skills/deploy-api/SKILL.md`), which only the user runs (the user's call).
 
 ## Layout
 
