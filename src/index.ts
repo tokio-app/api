@@ -264,8 +264,9 @@ const report: Handler = async ({ request, env, trace }) => {
     await verifyVisitor(env, sent.token);
     await countTries(env, [
       [`report:${await sha256(ip(request))}`, REPORTS_PER_HOUR],
-      ["report:all", ALL_REPORTS_PER_HOUR],
     ]);
+    // After it, so neither can a person past their own limit
+    await countTries(env, [["report:all", ALL_REPORTS_PER_HOUR]]);
     return Response.json(await openIssue(env, trace, parsed, body), {
       status: 201,
     });
