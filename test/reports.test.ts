@@ -281,6 +281,11 @@ describe("POST /reports", () => {
     expect((await send(bug, { ip: "198.51.100.200" })).status).toBe(429);
   });
 
+  it("doesn't count a person's tries past their own limit against everyone", async () => {
+    for (let i = 0; i < 40; i++) await send(bug);
+    expect((await send(bug, { ip: "198.51.100.1" })).status).toBe(201);
+  });
+
   it("says when GitHub or the check fails, and logs nothing that was typed", async () => {
     for (const url of Object.keys(answers)) {
       const before = answers[url]!;

@@ -75,7 +75,7 @@ Unlinks the token. `204`, also when it wasn't linked.
 
 ### `POST /reports`
 
-The website's report page (`/report/`) opens an issue in `tokio-app/tokio` for someone without a GitHub account.
+The website's report page (`/report/`) opens an issue in `tokio-app/tokio` for someone without a GitHub account. Tokio's own report window opens a page of the website's too, with the same form: the app's code is public, so a way in for it alone, without Turnstile, would be one for every bot.
 
 | Field     | For   | What                                                                                                           |
 | --------- | ----- | -------------------------------------------------------------------------------------------------------------- |
@@ -89,7 +89,7 @@ The website's report page (`/report/`) opens an issue in `tokio-app/tokio` for s
 | `token`   | both  | Turnstile's, which works once: a failed report needs a new one                                                 |
 
 - `201 { "number": 12, "url": "https://github.com/tokio-app/tokio/issues/12" }`.
-- 5 an hour per IP and 30 an hour from everyone, counted once Turnstile takes the token.
+- 5 an hour per IP and 30 an hour from everyone, counted once Turnstile takes the token. What's past an IP's 5 doesn't count toward the 30.
 - Only the website may call it: other origins get `403 forbidden`, and CORS allows the website's alone.
 - What was typed shows word for word in the issue. Mentions, issue links, pictures, HTML and Markdown don't work in it; plain web addresses do.
 - `logs` goes in the issue too, folded: Tokio leaves names out of `report.txt`, and older versions' exports don't have it.
